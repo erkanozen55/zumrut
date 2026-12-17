@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canlı Altın Fiyatları</title>
+<style>
+:root{--bg:#f7f3ea;--card:#fffdf8;--ink:#2b2418;--mut:#7a6f5a;--gold:#a8791c;--up:#1e7a46;--line:#e4dac3}
+@media(prefers-color-scheme:dark){:root{--bg:#17130c;--card:#211b11;--ink:#f1e8d3;--mut:#a69877;--gold:#e0b04a;--up:#5fcf8f;--line:#3a3120}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Georgia,"Times New Roman",serif;padding:20px 14px 40px}
+main{max-width:640px;margin:0 auto}
+h1{font-size:1.6rem;margin:8px 0 2px;color:var(--gold)}
+.sub{color:var(--mut);font-size:.9rem;margin-bottom:18px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{padding:14px 12px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:normal;color:var(--mut);font-size:.85rem}
+td:first-child{font-weight:bold}
+td{font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+.up{color:var(--up)}.dn{color:#c0392b}
+.note{color:var(--mut);font-size:.8rem;margin-top:14px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Canlı Altın Fiyatları</h1>
+  <div class="sub" id="zaman">Yükleniyor…</div>
+  <table>
+    <thead><tr><th>Ürün</th><th>Alış</th><th>Satış</th></tr></thead>
+    <tbody id="govde"></tbody>
+  </table>
+  <p class="note">Fiyatlar bilgi amaçlıdır. İşlem öncesi mağazamızdan teyit ediniz.</p>
+</main>
+<script>
+const onceki = {};
+const fmt = n => n.toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2});
+async function yukle(){
+  try{
+    const r = await fetch("/api/fiyatlar"); const d = await r.json();
+    document.getElementById("govde").innerHTML = d.fiyatlar.map(f=>{
+      const p = onceki[f.kod]; const c = p===undefined?"":(f.satis>p?"up":f.satis<p?"dn":"");
+      onceki[f.kod]=f.satis;
+      return `<tr><td>${f.ad}</td><td>${fmt(f.alis)} ₺</td><td class="${c}">${fmt(f.satis)} ₺</td></tr>`;
+    }).join("");
+    document.getElementById("zaman").textContent = "Son güncelleme: " + new Date(d.guncelleme).toLocaleTimeString("tr-TR");
+  }catch(e){ document.getElementById("zaman").textContent = "Fiyatlar alınamadı, yeniden deneniyor…"; }
+}
+yukle(); setInterval(yukle, 5000);
+</script>
+</body>
+</html>
